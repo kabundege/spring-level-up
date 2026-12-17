@@ -4,13 +4,17 @@ import com.codewithmosh.store.dtos.*;
 import com.codewithmosh.store.entities.User;
 import com.codewithmosh.store.mappers.UserMapper;
 import com.codewithmosh.store.repositories.UserRepository;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 
 @RestController
@@ -42,10 +46,17 @@ public class UserController {
     }
 
     @PostMapping
-    public ResponseEntity<UserDto> createUser(
-            @RequestBody RegisterUserDto data,
+    public ResponseEntity<?> registerUser(
+            @Valid @RequestBody RegisterUserDto data,
             UriComponentsBuilder uriBuilder
     ) {
+        // 1. validate business rules
+        if(userRepository.existsByEmail(data.getEmail())){
+            return ResponseEntity.badRequest().body(
+                    Map.of("email","Email is already registered")
+            );
+        }
+        // 2. the rest
         var user = userMapper.toEntity(data);
         userRepository.save(user);
         var userDto = userMapper.toDot(user);
@@ -102,4 +113,6 @@ public class UserController {
         userRepository.save(user);
         return ResponseEntity.ok(userMapper.toDot(user));
     }
+
+
 }
