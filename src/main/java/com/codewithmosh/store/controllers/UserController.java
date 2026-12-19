@@ -9,6 +9,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -23,6 +24,7 @@ import java.util.Set;
 public class UserController {
     public UserMapper userMapper;
     public UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @GetMapping
     public Iterable<UserDto> getAllUsers(
@@ -45,26 +47,6 @@ public class UserController {
         return ResponseEntity.ok(userMapper.toDot(user));
     }
 
-    @PostMapping
-    public ResponseEntity<?> registerUser(
-            @Valid @RequestBody RegisterUserDto data,
-            UriComponentsBuilder uriBuilder
-    ) {
-        // 1. validate business rules
-        if(userRepository.existsByEmail(data.getEmail())){
-            return ResponseEntity.badRequest().body(
-                    Map.of("email","Email is already registered")
-            );
-        }
-        // 2. the rest
-        var user = userMapper.toEntity(data);
-        userRepository.save(user);
-        var userDto = userMapper.toDot(user);
-        var uri = uriBuilder.path("/users/{id}").buildAndExpand(userDto.getId()).toUri();
-
-        System.out.println("USER DOT: "+userMapper.toDot(user));
-        return ResponseEntity.created(uri).body(userDto);
-    }
 
     @PatchMapping("/{id}")
     public ResponseEntity<UserDto> updateUser(
