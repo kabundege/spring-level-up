@@ -1,36 +1,38 @@
 package com.codewithmosh.store.entities;
 
-@lombok.Getter
-@lombok.Setter@jakarta.persistence.Entity
-@jakarta.persistence.Table(name = "order_items")
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "order_items")
 public class OrderItem {
-@jakarta.persistence.Id
-@jakarta.persistence.GeneratedValue(strategy = jakarta.persistence.GenerationType.IDENTITY)
-@jakarta.persistence.Column(name = "id", nullable = false)
-private java.lang.Long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private Long id;
 
-@jakarta.validation.constraints.NotNull
-@jakarta.persistence.ManyToOne(fetch = jakarta.persistence.FetchType.LAZY, optional = false)
-@jakarta.persistence.JoinColumn(name = "order_id", nullable = false)
-private com.codewithmosh.store.entities.Order order;
+    @ManyToOne
+    @JoinColumn(name = "order_id")
+    private Order order;
 
-@jakarta.validation.constraints.NotNull
-@jakarta.persistence.ManyToOne(fetch = jakarta.persistence.FetchType.LAZY, optional = false)
-@jakarta.persistence.JoinColumn(name = "product_id", nullable = false)
-private com.codewithmosh.store.entities.Product product;
+    @ManyToOne
+    @JoinColumn(name = "product_id")
+    private Product product;
 
-@jakarta.validation.constraints.NotNull
-@jakarta.persistence.Column(name = "quantity", nullable = false)
-private java.lang.Integer quantity;
+    @Column(name = "quantity")
+    private Integer quantity;
 
-@jakarta.validation.constraints.NotNull
-@jakarta.persistence.Column(name = "unit_price", nullable = false, precision = 10, scale = 2)
-private java.math.BigDecimal unitPrice;
+    @Column(name = "unit_price")
+    private BigDecimal unitPrice;
 
-@jakarta.validation.constraints.NotNull
-@jakarta.persistence.Column(name = "total_price", nullable = false, precision = 10, scale = 2)
-private java.math.BigDecimal totalPrice;
-
+    @Column(name = "total_price")
+    private BigDecimal totalPrice;
 
 
 }

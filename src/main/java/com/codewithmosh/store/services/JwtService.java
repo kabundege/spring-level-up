@@ -1,53 +1,60 @@
 package com.codewithmosh.store.services;
 
+import com.codewithmosh.store.config.JwtConfig;
+import com.codewithmosh.store.entities.Role;
 import com.codewithmosh.store.entities.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
 
+@AllArgsConstructor
 @Service
 public class JwtService {
-    @Value("${spring.jwt.secret}")
-    private String secret;
+    private final JwtConfig jwtConfig;
 
-    public String generateJwtToken(User user) {
-        final long tokenExpiration = 60*60*24;
-        return Jwts.builder()
-                .subject(user.getId().toString())
-                .claims()
-                .add("name",user.getName())
-                .add("email", user.getEmail())
-                .and()
-                .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis()+1000*tokenExpiration))
-                .signWith(Keys.hmacShaKeyFor(secret.getBytes()))
-                .compact();
+    public Jwt generateAccessToken(User user) {
+        final long tokenExpiration = jwtConfig.getAccessTokenExpiration(); // 5 minutes
+        return generateToken(user, tokenExpiration);
+    }
+    public Jwt generateRefreshToken(User user) {
+        final long tokenExpiration = jwtConfig.getRefreshTokenExpiration(); // 7days
+        return generateToken(user, tokenExpiration);
     }
 
-    public boolean validateToken(String token) {
-        try{
-            var claims = getClaims(token);
-            return claims.getExpiration().after(new Date());
-        }catch(JwtException e){
-            return false;
-        }
+    private Jwt generateToken(User user, long tokenExpiration) {
+        var claims = Jwts.claims()
+                .subject(user.getId().toString())
+                .add("email", user.getEmail())
+                .add("name", user.getName())
+                .add("role", user.getRole())
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis()+1000*tokenExpiration))
+                .build();
 
+        return new Jwt(claims, jwtConfig.getSecretKey());
     }
 
     private Claims getClaims(String token) {
         return Jwts.parser()
-                .verifyWith(Keys.hmacShaKeyFor(secret.getBytes()))
+                .verifyWith(jwtConfig.getSecretKey())
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
     }
 
-    public Long getIdFromJwtToken(String token) {
-        return Long.valueOf(getClaims(token).getSubject());
+    public Jwt parseToken(String token) {
+        try {
+            var claims = getClaims(token);
+            return new Jwt(claims, jwtConfig.getSecretKey());
+        }catch (JwtException e) {
+            return null;
+        }
     }
+
 }

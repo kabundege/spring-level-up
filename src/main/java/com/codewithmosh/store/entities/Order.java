@@ -1,36 +1,42 @@
 package com.codewithmosh.store.entities;
 
-@lombok.Getter
-@lombok.Setter@jakarta.persistence.Entity
-@jakarta.persistence.Table(name = "orders")
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "orders")
 public class Order {
-@jakarta.persistence.Id
-@jakarta.persistence.GeneratedValue(strategy = jakarta.persistence.GenerationType.IDENTITY)
-@jakarta.persistence.Column(name = "id", nullable = false)
-private java.lang.Long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private Long id;
 
-@jakarta.validation.constraints.NotNull
-@jakarta.persistence.ManyToOne(fetch = jakarta.persistence.FetchType.LAZY, optional = false)
-@jakarta.persistence.JoinColumn(name = "customer_id", nullable = false)
-private com.codewithmosh.store.entities.User customer;
+    @ManyToOne
+    @JoinColumn(name = "customer_id")
+    private User customer;
 
-@jakarta.validation.constraints.Size(max = 20)
-@jakarta.validation.constraints.NotNull
-@jakarta.persistence.Column(name = "status", nullable = false, length = 20)
-private java.lang.String status;
+    @Column(name = "status")
+    @Enumerated(EnumType.STRING)
+    private OrderStatus status;
 
-@jakarta.validation.constraints.NotNull
-@org.hibernate.annotations.ColumnDefault("CURRENT_TIMESTAMP")
-@jakarta.persistence.Column(name = "createdAt", nullable = false)
-private LocalDateTime createdAt;
+    @ColumnDefault("CURRENT_TIMESTAMP")
+    @Column(name = "createdAt", insertable = false, updatable = false)
+    private LocalDateTime createdAt;
 
-@jakarta.validation.constraints.NotNull
-@jakarta.persistence.Column(name = "total_price", nullable = false, precision = 10, scale = 2)
-private java.math.BigDecimal totalPrice;
+    @Column(name = "total_price")
+    private BigDecimal totalPrice;
 
-@jakarta.persistence.OneToMany(mappedBy = "order")
-private java.util.Set<com.codewithmosh.store.entities.OrderItem> items = new java.util.LinkedHashSet<>();
-
-
-
+    @OneToMany(mappedBy = "order")
+    private Set<OrderItem> items = new LinkedHashSet<>();
 }
