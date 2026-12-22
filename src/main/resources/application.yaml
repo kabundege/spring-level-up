@@ -9,5 +9,5 @@ spring:
     show-sql: true
   jwt:
     secret: ${JWT_SECRET}
-    accessTokenExpiration: 9 00
+    accessTokenExpiration: 7200
     refreshTokenExpiration: 604800
