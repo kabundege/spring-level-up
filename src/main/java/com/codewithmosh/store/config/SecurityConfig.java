@@ -41,6 +41,7 @@ public class SecurityConfig {
                                 .requestMatchers("/carts/**").permitAll()
                                 .requestMatchers("/admin/**").hasRole(Role.ADMIN.name())
                                 .requestMatchers(HttpMethod.POST, "/auth/**").permitAll()
+                                .requestMatchers(HttpMethod.POST, "/checkout/webhook").permitAll()
                                 .anyRequest().authenticated()
                 ).addFilterBefore(
                         jwtAuthenticationFilter,
