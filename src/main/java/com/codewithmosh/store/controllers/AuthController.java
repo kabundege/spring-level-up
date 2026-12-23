@@ -110,7 +110,7 @@ public class AuthController {
         System.out.println("Validate Called");
         var token = authHeader.replace("Bearer ", "");
         var jwt = jwtService.parseToken(token);
-        return jwt.isExpired();
+        return jwt != null && !jwt.isExpired();
     }
 
     @GetMapping("/me")

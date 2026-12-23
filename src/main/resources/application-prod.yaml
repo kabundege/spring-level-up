@@ -1,0 +1,4 @@
+spring:
+  datasource:
+    url: ${SPRING_DATABASE_URL}
+websiteUrl: https://www.mystore.com

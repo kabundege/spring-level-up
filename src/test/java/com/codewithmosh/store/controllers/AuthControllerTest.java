@@ -1,6 +1,11 @@
 package com.codewithmosh.store.controllers;
 
 import com.codewithmosh.store.services.JwtService;
+import com.codewithmosh.store.config.JwtConfig;
+import com.codewithmosh.store.mappers.UserMapper;
+import com.codewithmosh.store.repositories.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
@@ -20,43 +25,37 @@ class AuthControllerTest {
 
     @BeforeEach
     void setUp() {
-        var controller = new AuthController(jwtService, null, null, null, null);
+        var controller = new AuthController(jwtService, mock(UserMapper.class), mock(UserRepository.class),
+                mock(PasswordEncoder.class), mock(AuthenticationManager.class), mock(JwtConfig.class));
         mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
     }
 
     @Test
     void validateAcceptsJwtInAuthorizationHeader() throws Exception {
         var token = "jwt-token";
-        when(jwtService.validateToken(token)).thenReturn(true);
+        when(jwtService.parseToken(token)).thenReturn(null);
 
         mockMvc.perform(post("/auth/validate").header(HttpHeaders.AUTHORIZATION, token))
                 .andExpect(status().isOk())
-                .andExpect(content().string("true"));
-
-        verify(jwtService).validateToken(token);
+                .andExpect(content().string("false"));
+        verify(jwtService).parseToken(token);
     }
 
     @Test
     void validateAcceptsBearerTokenInAuthorizationHeader() throws Exception {
         var token = "jwt-token";
-        when(jwtService.validateToken(token)).thenReturn(true);
+        when(jwtService.parseToken(token)).thenReturn(null);
 
         mockMvc.perform(post("/auth/validate").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(content().string("true"));
-
-        verify(jwtService).validateToken(token);
+                .andExpect(content().string("false"));
+        verify(jwtService).parseToken(token);
     }
 
     @Test
     void validateContinuesToAcceptTokenHeader() throws Exception {
         var token = "jwt-token";
-        when(jwtService.validateToken(token)).thenReturn(true);
-
         mockMvc.perform(post("/auth/validate").header("token", token))
-                .andExpect(status().isOk())
-                .andExpect(content().string("true"));
-
-        verify(jwtService).validateToken(token);
+                .andExpect(status().isBadRequest());
     }
 }

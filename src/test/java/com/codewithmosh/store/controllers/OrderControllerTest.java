@@ -40,10 +40,10 @@ class OrderControllerTest {
         orderDto.setItems(List.of(item));
 
         when(authService.getCurrentUser()).thenReturn(user);
-        when(orderRepository.findAllByCustomer(user)).thenReturn(List.of(order));
+        when(orderRepository.getOrdersByCustomer(user)).thenReturn(List.of(order));
         when(orderMapper.toDto(order)).thenReturn(orderDto);
 
-        var orderService = new OrderService(authService, orderRepository, orderMapper);
+        var orderService = new OrderService(orderMapper, authService, orderRepository);
         var response = new OrderController(orderService).getAllOrders();
         var json = new ObjectMapper().writeValueAsString(response);
 
