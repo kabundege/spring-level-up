@@ -1,14 +1,15 @@
 package com.codewithmosh.store.controllers;
 
-import com.codewithmosh.store.dtos.CheckoutRequest;
+import com.codewithmosh.store.payments.CheckoutRequest;
 import com.codewithmosh.store.entities.Cart;
 import com.codewithmosh.store.entities.CartItem;
 import com.codewithmosh.store.entities.Order;
 import com.codewithmosh.store.entities.Product;
+import com.codewithmosh.store.payments.CheckoutController;
 import com.codewithmosh.store.repositories.CartRepository;
 import com.codewithmosh.store.services.AuthService;
 import com.codewithmosh.store.services.CartService;
-import com.codewithmosh.store.services.CheckoutService;
+import com.codewithmosh.store.payments.CheckoutService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 

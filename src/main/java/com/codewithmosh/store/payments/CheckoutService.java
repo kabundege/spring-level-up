@@ -1,14 +1,12 @@
-package com.codewithmosh.store.services;
+package com.codewithmosh.store.payments;
 
-import com.codewithmosh.store.entities.PaymentStatus;
+import com.codewithmosh.store.services.AuthService;
+import com.codewithmosh.store.services.CartService;
 import org.springframework.transaction.annotation.Transactional;
 import com.codewithmosh.store.exceptions.CartNotFoundException;
 import com.codewithmosh.store.exceptions.CartEmptyException;
 import com.codewithmosh.store.controllers.OrderRepository;
-import com.codewithmosh.store.exceptions.PaymentException;
 import com.codewithmosh.store.repositories.CartRepository;
-import com.codewithmosh.store.dtos.CheckoutResponse;
-import com.codewithmosh.store.dtos.CheckoutRequest;
 import com.codewithmosh.store.entities.Order;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
