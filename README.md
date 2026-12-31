@@ -41,10 +41,10 @@ In the repository's **Settings → Secrets and variables → Actions**, add thes
 - `EC2_HOST`: the instance's public DNS name or IP address.
 - `EC2_USER`: the Linux SSH user.
 - `EC2_SSH_KEY`: the private half of the deployment key.
-- `EC2_KNOWN_HOSTS`: the verified SSH host-key line for the instance.
+- `EC2_KNOWN_HOSTS`: the verified SSH host-key line for `EC2_HOST` (the hostname or IP must match exactly).
 
 Add this repository variable:
 
 - `EC2_DEPLOY_PATH`: the absolute path to the deployment directory, such as `/opt/spring-api-starter`.
 
-Verify the EC2 host key fingerprint before trusting it. Also keep SSH access restricted: do not open port 22 to everyone. GitHub-hosted runners use changing IP addresses, so use a self-hosted runner or AWS Systems Manager if you need to keep SSH closed to those runners.
+Verify the EC2 host key fingerprint through a trusted channel before saving it as `EC2_KNOWN_HOSTS`; deploy fails early if this secret is missing or has no entry for `EC2_HOST`. Also keep SSH access restricted: do not open port 22 to everyone. GitHub-hosted runners use changing IP addresses, so use a self-hosted runner or AWS Systems Manager if you need to keep SSH closed to those runners.
